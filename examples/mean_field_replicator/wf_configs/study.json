@@ -1,15 +1,18 @@
 {
-  "workflow_schema": 1,
-  "active_phases": [0,1],
-  "threads": 4,
-  "compute": {"mode": "auto"},
+  "workflow_schema": 2,
   "seed": 2001,
   "phases": {
     "simulate": {
-      "tasks": [{"execution_unit": "glv"}]
+      "tasks": [
+        {
+          "execution_unit": "glv"
+        }
+      ]
     },
     "$npy": {
-      "after": ["simulate"]
+      "after": [
+        "simulate"
+      ]
     }
   }
 }

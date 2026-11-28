@@ -1,6 +1,6 @@
 # Spatial General Lotka–Volterra populations
 
-This Workflow 0.16.1 project converts the canonical Ecological State Toolkit categorical lattice
+This Workflow 0.17.1 project converts the canonical Ecological State Toolkit categorical lattice
 to a species-last population field. `initial_population_per_site` is the sole
 GLV-specific scale applied during conversion. The source realization and
 interaction artifact are shared with the other examples.
@@ -12,8 +12,8 @@ ecological schema through Workflow's standard provider API.
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install \
-  "scientific-workflow[npy]==0.6.1"
-cargo run --manifest-path examples/spatial_general_lotka_volterra/Cargo.toml
+  "scientific_workflow-0.7.0-cp314-abi3-manylinux_2_28_x86_64.whl[npy]"
+cargo run --manifest-path examples/spatial_general_lotka_volterra/Cargo.toml -- --wait
 ```
 
 The final reserved `$npy` phase converts the completed member recording into
@@ -21,13 +21,16 @@ current v3 manifests and C-contiguous arrays.
 
 Linux and Python 3.14+ are required. Activate `.venv` before every launch,
 including in each new shell; Cargo does not install or activate Python. Keep
-`wf_configs/study.json` and `wf_configs/parameters.json` in their standard locations.
+`wf_configs/study.json`, `runtime.json` and `parameters.json` in their standard locations.
 
-Launch inside `screen` or `tmux`; Workflow requires its dashboard. Type `resume`
-after freeing disk space when the guard pauses a run. NPY defaults to gradual
-auto admission; leave its limit unset unless reserving resources for other work.
+The study runs headless in an independent Workflow engine; `--wait` returns its
+actual outcome. `wf_configs/runtime.json` places results and the workspace under
+`/tmp/glv-examples/`; change both (absolute, outside this folder) before real use.
+Attach `workflow-dashboard SOCKET` to the printed socket to watch a live run. After
+a disk-guard pause, free space and send `workflow resume SOCKET`.
 
-Workflow stores captured task inputs with durable checksum references and
-requires current v2 receipts for phase reuse. Original configuration files may
-change for later runs; saved task snapshots remain verified inputs. The private
-example consumes published GLV 0.20.1 / Workflow 0.16.1; it is not published.
+Workflow captures the authored inputs and runner before execution and commits
+task-result v3 receipts; results are read through the run inventory under the
+storage root. The private example consumes published GLV 0.21.0 / Workflow
+0.17.1; it is not published. Download the Python 0.7.0 wheel from the Workflow
+v0.17.0 release and verify it against `SHA256SUMS`.

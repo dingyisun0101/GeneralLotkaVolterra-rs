@@ -1,0 +1,19 @@
+{
+  "threads": 4,
+  "compute": {
+    "mode": "auto"
+  },
+  "active_phases": [
+    0,
+    1
+  ],
+  "interface": "headless",
+  "storage": {
+    "backend": "filesystem",
+    "root": "/tmp/glv-examples/mean_field_replicator_demographic/results"
+  },
+  "workspace": {
+    "root": "/tmp/glv-examples/mean_field_replicator_demographic/work",
+    "max_bytes": 1073741824
+  }
+}

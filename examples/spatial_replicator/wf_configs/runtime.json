@@ -1,0 +1,19 @@
+{
+  "threads": 4,
+  "compute": {
+    "mode": "auto"
+  },
+  "active_phases": [
+    0,
+    1
+  ],
+  "interface": "headless",
+  "storage": {
+    "backend": "filesystem",
+    "root": "/tmp/glv-examples/spatial_replicator/results"
+  },
+  "workspace": {
+    "root": "/tmp/glv-examples/spatial_replicator/work",
+    "max_bytes": 1073741824
+  }
+}
