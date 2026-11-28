@@ -1,28 +1,24 @@
 # General Lotka–Volterra for Rust
 
-> **Breaking generation 0.20.0:** consumes published Ecological State Toolkit
-> 0.15.0, Workflow 0.16.0, and exactly PiP 4.1.1-alpha. This supersedes GLV
-> 0.19.x with Eco Core 0.14 / Workflow 0.15. Applications exchanging their Rust
+> **Breaking generation 0.21.0:** consumes published Ecological State Toolkit
+> 0.16.0, Workflow 0.17.1, and exactly PiP 4.2.0-alpha. This supersedes GLV
+> 0.20.x with Toolkit 0.15 / Workflow 0.16. Applications exchanging their Rust
 > types must upgrade the coordinated dependencies together; no compatibility
 > alias restores the previous dependency generation. Numerical algorithms,
 > ecological artifact/schema meanings, and raw recording formats 7/8 are retained.
-> The private Python reader is 0.5.2 and accepts the stable Workflow 0.6 line.
+> The private Python reader is 0.6.0 and requires the Workflow Python 0.7 line.
 > See [Python installation](python/README.md) and [migration notes](refactor.md).
 
-The 0.20.1 dependency patch consumes published Workflow 0.16.1 and Ecological
-State Toolkit 0.15.1. Workflow accepts stable Python companions `>=0.6,<0.7`
-for conversion and reuse; install the current documentation patch 0.6.1.
-GLV's scientific algorithms, APIs, and raw recording formats remain unchanged.
+Workflow 0.17 runs each study in an independent engine launched from the
+model-linked executable. Each study declares its interface (`headless` or
+`dashboard`), storage destination and workspace in `wf_configs/runtime.json`;
+both locations must lie outside the authored input folder. `workflow start
+INPUT --wait` (or the executable with `--workflow-start INPUT --wait`) returns
+the actual outcome; results are read through the run inventory, not an
+`<input>/output` folder.
 
-Run studies inside `screen` or `tmux`: the dashboard is required, and disk pauses
-require freeing space then typing `resume`. NPY uses gradual automatic worker
-admission by default and writes current v3 conversions. The dashboard title is
-centered `SCIENTIFIC WORKFLOW`, with a two-second CPU average and one-second
-normal resource refresh. Workflow initializes its dashboard before destructive
-`--clean` cleanup.
-
-`active_phases` is optional: omit it to run the complete phase graph. The four
-included simulation-to-conversion examples explicitly select `[0, 1]`.
+`active_phases` is an optional runtime policy: omit it to run the complete phase
+graph. The four included simulation-to-conversion examples explicitly select `[0, 1]`.
 
 `general-lotka-volterra-rs` provides allocation-conscious GLV and replicator
 dynamics as a Scientific Workflow `ExecutionUnit`. Workflow registers the unit
@@ -106,6 +102,7 @@ my-study/
 ├── src/main.rs
 └── wf_configs/
     ├── study.json
+    ├── runtime.json
     └── parameters.json
 ```
 
@@ -113,15 +110,25 @@ The minimal `study.json` boundary is:
 
 ```json
 {
-  "workflow_schema": 1,
-  "threads": 4,
-  "compute": {"mode": "auto"},
+  "workflow_schema": 2,
   "seed": 2001,
   "phases": {
     "simulate": {
       "tasks": [{"execution_unit": "glv"}]
     }
   }
+}
+```
+
+and the matching `runtime.json` (absolute, disjoint locations):
+
+```json
+{
+  "threads": 4,
+  "compute": {"mode": "auto"},
+  "interface": "headless",
+  "storage": {"backend": "filesystem", "root": "/absolute/results"},
+  "workspace": {"root": "/absolute/work", "max_bytes": 1073741824}
 }
 ```
 
@@ -243,8 +250,8 @@ Use the coordinated crates.io releases for application development:
 
 ```toml
 [dependencies]
-general-lotka-volterra-rs = "0.20.1"
-scientific-workflow = "0.16.1"
+general-lotka-volterra-rs = "0.21.0"
+scientific-workflow = "0.17.1"
 ```
 
 A local clone remains appropriate when changing numerical methods, invariants,
@@ -289,17 +296,14 @@ and common terminal metadata.
 
 Licensed under either MIT or Apache-2.0, at your option.
 
-Workflow integration tests use a real PTY and retain their recording/schema
-assertions. Run `cargo test --all-targets --locked` with Python 3.14 available;
-the test driver types exit after the dashboard records completion.
+The Workflow integration test (`tests/workflow.rs`, `harness = false`) runs a
+real headless study: the test binary is also the model-linked runner that the
+engine re-invokes. Run `cargo test --all-targets --locked`.
 
-From a source checkout, also run the private-example configuration check:
+From a source checkout, also validate the private example configurations:
 
 ```sh
-cargo test --locked --test workflow \
-  checked_in_examples_use_the_standard_provider_without_state_files -- --ignored
+GLV_CHECK_EXAMPLES=1 cargo test --locked --test workflow
 ```
 
 Cargo excludes those independent private workspaces from the public package.
-The check is explicitly source-only; packaged scientific and PTY tests retain
-their required JSON fixtures and run normally.

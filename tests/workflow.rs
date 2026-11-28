@@ -1,3 +1,12 @@
+//! Workflow 0.17 integration test for the registered `glv` execution unit.
+//!
+//! This target uses `harness = false` because Workflow 0.17 runs every study in
+//! an independent engine process launched from the model-linked runner, which
+//! is the current executable. When the engine re-invokes this binary with a
+//! `--workflow-*` argument, [`main`] hands control to
+//! [`scientific_workflow::run`]; otherwise it executes the test cases below
+//! sequentially and panics on the first failure.
+
 mod support;
 use support::*;
 
@@ -16,12 +25,12 @@ use general_lotka_volterra_rs::{
     ABUNDANCE_FIELD, AggregateAbundance, SPACE_FIELD, SpatialAbundance, TOTAL_FIELD, TotalAbundance,
 };
 use physics_in_parallel::prelude::basic::SquareLatticeGeometry;
+use scientific_workflow::artifact::{RunArchive, StorageLocation};
 use scientific_workflow::persistence::{JsonPayloadDecoderRegistry, StoredStateSeriesReader};
-use scientific_workflow::runtime::TaskRunKind;
-#[path = "support/dashboard.rs"]
-mod dashboard;
-use dashboard::execute;
-use scientific_workflow::study::Study;
+use scientific_workflow::study::StudyPlan;
+
+/// Upper bound on bytes materialized from the test run, far above its size.
+const MATERIALIZE_LIMIT: u64 = 1 << 30;
 
 static TEMP_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
@@ -32,22 +41,33 @@ impl TempProject {
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
         let root =
             std::env::temp_dir().join(format!("glv-workflow-{}-{sequence}", std::process::id()));
-        let configs = root.join("wf_configs");
+        // The authored input tree must be disjoint from storage and workspace.
+        let configs = root.join("input/wf_configs");
         fs::create_dir_all(&configs).unwrap();
         let inputs = prepared_inputs(&root.join("prepared"));
         fs::write(
             configs.join("study.json"),
             serde_json::to_vec_pretty(&serde_json::json!({
-                "workflow_schema": 1,
-                "active_phases": [0],
-                "threads": 2,
-                "compute": {"mode": "auto"},
+                "workflow_schema": 2,
                 "seed": 73,
                 "phases": {
                     "simulate": {
                         "tasks": [{"execution_unit": "glv"}]
                     }
                 }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            configs.join("runtime.json"),
+            serde_json::to_vec_pretty(&serde_json::json!({
+                "threads": 2,
+                "compute": {"mode": "auto"},
+                "active_phases": [0],
+                "interface": "headless",
+                "storage": {"backend": "filesystem", "root": root.join("results")},
+                "workspace": {"root": root.join("work"), "max_bytes": MATERIALIZE_LIMIT}
             }))
             .unwrap(),
         )
@@ -80,8 +100,21 @@ impl TempProject {
         Self(root)
     }
 
-    fn path(&self) -> &Path {
-        &self.0
+    /// Authored input folder passed to Workflow.
+    fn input(&self) -> PathBuf {
+        self.0.join("input")
+    }
+
+    /// Filesystem destination holding the authoritative run inventory.
+    fn storage(&self) -> StorageLocation {
+        StorageLocation::Filesystem {
+            root: self.0.join("results"),
+        }
+    }
+
+    /// Private cache for materialized artifacts.
+    fn cache(&self) -> PathBuf {
+        self.0.join("cache")
     }
 }
 
@@ -119,31 +152,25 @@ fn decoders() -> JsonPayloadDecoderRegistry {
         .unwrap()
 }
 
-#[test]
+/// Runs one two-iteration mean-field study headless and checks its recording.
 fn workflow_uses_prepared_inputs_and_records_requested_noise_seed() {
-    if !dashboard::in_dashboard("workflow_uses_prepared_inputs_and_records_requested_noise_seed") {
-        return;
-    }
     let project = TempProject::new();
-    let summary = execute(Study::load(project.path()).unwrap()).unwrap();
-    let task = &summary.replicates()[0].phases()[0].tasks()[0];
-    let TaskRunKind::ExecutionUnit {
-        execution_unit,
-        members,
-    } = task.kind()
-    else {
-        panic!("expected execution-unit result");
-    };
-    assert_eq!(execution_unit.as_ref(), "glv");
-    assert_eq!(members.len(), 1);
-    assert_eq!(members[0].identity(), "mean-field");
-    assert_eq!(members[0].final_iteration(), 2);
+    let handle = scientific_workflow::start(&project.input()).unwrap();
+    let status = handle.wait().unwrap();
+    assert_eq!(
+        serde_json::to_value(status.outcome).unwrap(),
+        "completed",
+        "{:?}",
+        status.message
+    );
 
-    let reader = StoredStateSeriesReader::open_completed_recording(
-        members[0].output_directory(),
-        decoders(),
-    )
-    .unwrap();
+    let archive = RunArchive::open(&project.storage(), &handle.run_id).unwrap();
+    let member = member_prefix(&archive, "mean-field");
+    let lease = archive
+        .materialize(&member, &project.cache(), MATERIALIZE_LIMIT)
+        .unwrap();
+    let reader =
+        StoredStateSeriesReader::open_completed_recording(lease.path(), decoders()).unwrap();
     let final_state = reader.read_latest_state_from_stream("checkpoint").unwrap();
     assert_eq!(final_state.time().iteration(), 2);
     assert_eq!(
@@ -182,8 +209,40 @@ fn workflow_uses_prepared_inputs_and_records_requested_noise_seed() {
     );
 }
 
-#[test]
-#[ignore = "requires the private example workspaces from a source checkout"]
+/// Returns the logical archive prefix of the recording of one member.
+///
+/// Every task commits a `workflow-result.json` (task-result v3) whose
+/// `workload.members[*].artifacts.prefix` locates each member's recording in
+/// the run inventory. Exactly one member named `identity` must exist, so an
+/// ambiguous or missing result fails loudly.
+fn member_prefix(archive: &RunArchive, identity: &str) -> String {
+    let mut matches = Vec::new();
+    for key in archive
+        .manifest()
+        .artifacts
+        .keys()
+        .filter(|key| key.ends_with("/workflow-result.json"))
+    {
+        let result: serde_json::Value =
+            serde_json::from_reader(archive.reader(key).unwrap()).unwrap();
+        for member in result["workload"]["members"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            if member["identity"] == identity {
+                matches.push(member["artifacts"]["prefix"].as_str().unwrap().to_owned());
+            }
+        }
+    }
+    assert_eq!(matches.len(), 1, "member {identity}: {matches:?}");
+    matches.pop().unwrap()
+}
+
+/// Validates the private example workspaces of a source checkout.
+///
+/// Runs only when `GLV_CHECK_EXAMPLES=1`, because the examples are excluded
+/// from the published package.
 fn checked_in_examples_use_the_standard_provider_without_state_files() {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR"));
     for name in [
@@ -197,7 +256,7 @@ fn checked_in_examples_use_the_standard_provider_without_state_files() {
             !project.join("wf_configs/states").exists(),
             "{name} must obtain its schema from GlvUnit's standard provider"
         );
-        Study::load(&project).unwrap_or_else(|error| {
+        StudyPlan::load(&project).unwrap_or_else(|error| {
             panic!("{name} must preflight through Workflow's public boundary: {error}")
         });
         let parameters: serde_json::Value =
@@ -220,4 +279,21 @@ fn checked_in_examples_use_the_standard_provider_without_state_files() {
         assert_eq!(interaction.coefficient(1, 0), -1.0);
         assert_eq!(initial.counts(), &[8, 8]);
     }
+}
+
+/// Dispatches engine re-invocations to Workflow, otherwise runs the tests.
+fn main() -> Result<(), scientific_workflow::WorkflowError> {
+    if std::env::args()
+        .nth(1)
+        .is_some_and(|arg| arg.starts_with("--workflow-"))
+    {
+        return scientific_workflow::run(Path::new("."));
+    }
+    workflow_uses_prepared_inputs_and_records_requested_noise_seed();
+    println!("test workflow_uses_prepared_inputs_and_records_requested_noise_seed ... ok");
+    if std::env::var("GLV_CHECK_EXAMPLES").as_deref() == Ok("1") {
+        checked_in_examples_use_the_standard_provider_without_state_files();
+        println!("test checked_in_examples_use_the_standard_provider_without_state_files ... ok");
+    }
+    Ok(())
 }

@@ -1,6 +1,28 @@
 # GLV coordinated release and migration notes
 
-## Current dependency patch: 0.20.1
+## Current generation: 0.21.0
+
+GLV 0.21.0 is a breaking dependency generation: it consumes registry Workflow
+0.17.1, Ecological State Toolkit 0.16.0 and exactly PiP 4.2.0-alpha. Numerical
+algorithms, scientific APIs, schemas and raw recordings are unchanged.
+
+- Workflow 0.17 launches studies in an independent engine re-invoked from the
+  model-linked executable and splits configuration into `study.json`
+  (`workflow_schema: 2`), `runtime.json` and `parameters.json`. The integration
+  test is therefore a `harness = false` target whose `main` hands
+  `--workflow-*` invocations to `scientific_workflow::run`; it runs a headless
+  study into temporary storage and reads the member recording through
+  `RunArchive` and the task-result v3 member prefixes. The PTY dashboard driver
+  was removed.
+- The private Python reader is 0.6.0 and requires Workflow Python `>=0.7,<0.8`
+  (coordinated 0.7.0 from the Workflow v0.17.0 release). Its four tests pass.
+- PiP generalization review: GLV uses PiP tensors, RNG and lattice geometry
+  only; none of the 4.2 additions replaces GLV code.
+
+Validation: formatting, all Rust targets, doctests, Clippy and rustdoc with
+warnings denied, and the publication dry run.
+
+## Previous dependency patch: 0.20.1
 
 This patch consumes registry Workflow 0.16.1 and Ecological State Toolkit 0.15.1,
 retaining the exact PiP 4.1.1-alpha pin. Workflow accepts stable Python

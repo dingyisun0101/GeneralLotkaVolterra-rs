@@ -5,10 +5,10 @@ recording integrity and JSONL reconstruction; PiP tensors are serialized
 directly into those records, and this package validates and converts GLV's
 `abundance`, optional species-last `space`, and `total` payloads.
 
-Reader 0.5.2 uses published `scientific-workflow` 0.6.x
-(import `scientific_workflow`), coordinated with Workflow 0.16, for unchanged
+Reader 0.6.0 uses the Workflow Python companion 0.7.x
+(import `scientific_workflow`), coordinated with Workflow 0.17, for unchanged
 raw recording formats 7 and 8. Its decoder API is unchanged. It validates the
-GLV model kind from the recorded `GlvConstants` and decodes PiP 4.1.1-alpha's
+GLV model kind from the recorded `GlvConstants` and decodes PiP 4.2.0-alpha's
 schema-v2 dense-tensor payloads. Ordinary GLV sampling remains periodic in
 format 7. This adapter reads raw recordings; Workflow owns current NPY v3
 conversion, while historical NPY interpretation belongs to downstream analysis.
@@ -31,10 +31,13 @@ also install the conversion extra:
 ```sh
 source .venv/bin/activate
 python -m pip install \
-  'scientific-workflow[npy]==0.6.1'
+  'scientific_workflow-0.7.0-cp314-abi3-manylinux_2_28_x86_64.whl[npy]'
 ```
 
-The Workflow companion is installed from its published PyPI release. Its former `scientific_workflow_reader` import has been removed.
+Download that wheel and `SHA256SUMS` from the Workflow
+[v0.17.0 release](https://github.com/dingyisun0101/Scientific-Workflow/releases/tag/v0.17.0)
+and verify it first; the 0.7.0 companion is not yet on PyPI. Its former
+`scientific_workflow_reader` import has been removed.
 
 ```python
 from general_lotka_volterra_reader import open_glv_recording

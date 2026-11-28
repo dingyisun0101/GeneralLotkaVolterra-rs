@@ -1,6 +1,6 @@
 [package]
 name = "general-lotka-volterra-rs"
-version = "0.20.1"
+version = "0.21.0"
 edition = "2024"
 rust-version = "1.97"
 autoexamples = false
@@ -31,9 +31,9 @@ include = [
 resolver = "3"
 
 [dependencies]
-ecological-state-toolkit = "0.15.1"
-physics_in_parallel = "=4.1.1-alpha"
-scientific-workflow = "0.16.1"
+ecological-state-toolkit = "0.16.0"
+physics_in_parallel = "=4.2.0-alpha"
+scientific-workflow = "0.17.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -42,3 +42,10 @@ thiserror = "2"
 opt-level = 3
 lto = true
 codegen-units = 1
+
+# Workflow 0.17 launches each study in an engine process re-invoked from the
+# current executable, so this test binary supplies its own `main`.
+[[test]]
+name = "workflow"
+path = "tests/workflow.rs"
+harness = false

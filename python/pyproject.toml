@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "general-lotka-volterra-reader"
-version = "0.5.2"
+version = "0.6.0"
 description = "Official Python payload decoders for GLV Workflow recordings"
 readme = "README.md"
 requires-python = ">=3.14"
 license = "MIT"
 dependencies = [
   "numpy>=2,<3",
-  "scientific-workflow>=0.6,<0.7",
+  "scientific-workflow>=0.7,<0.8",
 ]
 
 [tool.setuptools.packages.find]

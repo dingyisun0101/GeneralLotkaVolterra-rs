@@ -8,3 +8,6 @@ __pycache__/
 
 # Generated JSON/JSONL output.
 **/output/
+
+# Python build metadata.
+*.egg-info/
