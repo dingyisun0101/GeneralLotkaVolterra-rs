@@ -1,6 +1,6 @@
 # Spatial General Lotka–Volterra populations
 
-This Workflow 0.17.1 project converts the canonical Ecological State Toolkit categorical lattice
+This Workflow 0.18.1 project converts the canonical Ecological State Toolkit categorical lattice
 to a species-last population field. `initial_population_per_site` is the sole
 GLV-specific scale applied during conversion. The source realization and
 interaction artifact are shared with the other examples.
@@ -12,7 +12,7 @@ ecological schema through Workflow's standard provider API.
 python3.14 -m venv .venv
 source .venv/bin/activate
 python -m pip install \
-  "scientific_workflow-0.7.0-cp314-abi3-manylinux_2_28_x86_64.whl[npy]"
+  "scientific_workflow-0.7.2-cp314-abi3-manylinux_2_28_x86_64.whl[npy]"
 cargo run --manifest-path examples/spatial_general_lotka_volterra/Cargo.toml -- --wait
 ```
 
@@ -31,6 +31,6 @@ a disk-guard pause, free space and send `workflow resume SOCKET`.
 
 Workflow captures the authored inputs and runner before execution and commits
 task-result v3 receipts; results are read through the run inventory under the
-storage root. The private example consumes published GLV 0.21.0 / Workflow
-0.17.1; it is not published. Download the Python 0.7.0 wheel from the Workflow
-v0.17.0 release and verify it against `SHA256SUMS`.
+storage root. The private example consumes published GLV 0.22.0 / Workflow
+0.18.1; it is not published. Download the Python 0.7.2 wheel from the Workflow
+v0.18.1 release and verify it against `SHA256SUMS`.

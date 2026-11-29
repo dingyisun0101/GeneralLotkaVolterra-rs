@@ -254,9 +254,9 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "ecological-state-toolkit"
-version = "0.16.0"
+version = "0.17.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc18dfc3824aa27bb8c51e48dc9acc087acbd9c9fa4e7573e56c497e55106d30"
+checksum = "de7462c28595184bf0f38a6840dc5bfc9cbe3634c0f8994ea902784ada2e6915"
 dependencies = [
  "nalgebra",
  "physics_in_parallel",
@@ -388,9 +388,9 @@ dependencies = [
 
 [[package]]
 name = "general-lotka-volterra-rs"
-version = "0.21.0"
+version = "0.22.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "609b29babadd5870158e6680f05ddbea51277022f1c2cb1f12ac6a801e09ee7e"
+checksum = "e96384344cbe44b9a1af06085a8a1c997b3cabd8e8b5bb013d94eda4b0900a75"
 dependencies = [
  "ecological-state-toolkit",
  "physics_in_parallel",
@@ -780,9 +780,9 @@ dependencies = [
 
 [[package]]
 name = "ipnet"
-version = "2.12.2"
+version = "2.12.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "791930b43c0d5973160d90a8f3894509f2b273430f5c5c73b668636d0287c5c0"
+checksum = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"
 
 [[package]]
 name = "itoa"
@@ -1454,9 +1454,9 @@ dependencies = [
 
 [[package]]
 name = "scientific-workflow"
-version = "0.17.1"
+version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "532053f6b0d2f6b0e3965cc54f91f770bdceab0d18391b2d180e6e66744fe333"
+checksum = "4f1e2d2ee8d788aac99af79f71b5ce4bce89aac8364565899b4a7d12033d71b1"
 dependencies = [
  "erased-serde",
  "fs4",
@@ -1464,24 +1464,12 @@ dependencies = [
  "libc",
  "rayon",
  "reqwest",
- "scientific-workflow-client",
  "scientific-workflow-macros",
- "scientific-workflow-protocol",
  "serde",
  "serde_json",
  "sha2",
  "thiserror",
  "time",
-]
-
-[[package]]
-name = "scientific-workflow-client"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a96f271cb811256045c32520ba9040728b3d12ea489562e5dbcad5187948f0b"
-dependencies = [
- "scientific-workflow-protocol",
- "serde_json",
 ]
 
 [[package]]
@@ -1493,16 +1481,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
-]
-
-[[package]]
-name = "scientific-workflow-protocol"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ee0e32f06aabca4fb1ecd8962084a8d471cc61c43e086f26a4476452d18baba"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]
