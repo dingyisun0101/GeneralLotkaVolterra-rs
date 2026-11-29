@@ -1,15 +1,18 @@
 # General Lotka–Volterra for Rust
 
-> **Breaking generation 0.21.0:** consumes published Ecological State Toolkit
-> 0.16.0, Workflow 0.17.1, and exactly PiP 4.2.0-alpha. This supersedes GLV
-> 0.20.x with Toolkit 0.15 / Workflow 0.16. Applications exchanging their Rust
+> **Breaking generation 0.22.0:** consumes published Ecological State Toolkit
+> 0.17.0, Workflow 0.18.1, and exactly PiP 4.2.0-alpha. This supersedes GLV
+> 0.21.x with Toolkit 0.16 / Workflow 0.17. Workflow 0.18 is one
+> `scientific-workflow` package (runtime, protocol, client, tools, Python bridge)
+> and persists progress off model stepping. Applications exchanging their Rust
 > types must upgrade the coordinated dependencies together; no compatibility
 > alias restores the previous dependency generation. Numerical algorithms,
 > ecological artifact/schema meanings, and raw recording formats 7/8 are retained.
-> The private Python reader is 0.6.0 and requires the Workflow Python 0.7 line.
-> See [Python installation](python/README.md) and [migration notes](refactor.md).
+> The private Python reader is 0.6.0 and accepts the Workflow Python 0.7 line
+> (currently 0.7.2). See [Python installation](python/README.md) and
+> [migration notes](refactor.md).
 
-Workflow 0.17 runs each study in an independent engine launched from the
+Workflow 0.18 runs each study in an independent engine launched from the
 model-linked executable. Each study declares its interface (`headless` or
 `dashboard`), storage destination and workspace in `wf_configs/runtime.json`;
 both locations must lie outside the authored input folder. `workflow start
@@ -250,8 +253,8 @@ Use the coordinated crates.io releases for application development:
 
 ```toml
 [dependencies]
-general-lotka-volterra-rs = "0.21.0"
-scientific-workflow = "0.17.1"
+general-lotka-volterra-rs = "0.22.0"
+scientific-workflow = "0.18.1"
 ```
 
 A local clone remains appropriate when changing numerical methods, invariants,

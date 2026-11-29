@@ -1,6 +1,20 @@
 # GLV coordinated release and migration notes
 
-## Current generation: 0.21.0
+## Current generation: 0.22.0
+
+GLV 0.22.0 is a breaking dependency generation for registry Workflow 0.18.1 and
+Ecological State Toolkit 0.17.0; PiP stays exactly 4.2.0-alpha. Workflow 0.18
+merges its protocol/client/tools/Python bridge into one package and moves
+progress persistence off model stepping; study schemas, recordings and NPY are
+unchanged, so no GLV source changed. The private reader 0.6.0 is unchanged and
+passes its four tests against Python companion 0.7.2.
+
+Validation: formatting, all Rust targets including the headless workflow
+integration test, the doctest, Clippy and rustdoc with warnings denied, and the
+publication dry run. The four private examples were then requalified against
+the published 0.22.0.
+
+## Previous generation: 0.21.0
 
 GLV 0.21.0 is a breaking dependency generation: it consumes registry Workflow
 0.17.1, Ecological State Toolkit 0.16.0 and exactly PiP 4.2.0-alpha. Numerical

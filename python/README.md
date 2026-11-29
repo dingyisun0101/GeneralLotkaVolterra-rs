@@ -6,7 +6,7 @@ directly into those records, and this package validates and converts GLV's
 `abundance`, optional species-last `space`, and `total` payloads.
 
 Reader 0.6.0 uses the Workflow Python companion 0.7.x
-(import `scientific_workflow`), coordinated with Workflow 0.17, for unchanged
+(import `scientific_workflow`), coordinated with Workflow 0.17 and 0.18, for unchanged
 raw recording formats 7 and 8. Its decoder API is unchanged. It validates the
 GLV model kind from the recorded `GlvConstants` and decodes PiP 4.2.0-alpha's
 schema-v2 dense-tensor payloads. Ordinary GLV sampling remains periodic in
@@ -31,12 +31,12 @@ also install the conversion extra:
 ```sh
 source .venv/bin/activate
 python -m pip install \
-  'scientific_workflow-0.7.0-cp314-abi3-manylinux_2_28_x86_64.whl[npy]'
+  'scientific_workflow-0.7.2-cp314-abi3-manylinux_2_28_x86_64.whl[npy]'
 ```
 
 Download that wheel and `SHA256SUMS` from the Workflow
-[v0.17.0 release](https://github.com/dingyisun0101/Scientific-Workflow/releases/tag/v0.17.0)
-and verify it first; the 0.7.0 companion is not yet on PyPI. Its former
+[v0.18.1 release](https://github.com/dingyisun0101/Scientific-Workflow/releases/tag/v0.18.1)
+and verify it first; the 0.7 companion is not yet on PyPI. Its former
 `scientific_workflow_reader` import has been removed.
 
 ```python
